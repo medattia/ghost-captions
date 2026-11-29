@@ -1,0 +1,8 @@
+pairs used: 5647 of 5794
+CLIP is very sure (p_A < 0.05 or > 0.95) in 77.0% of pairs
+rank agreement with CutMix: 0.721   with OA-CutMix: 0.776
+CutMix and OA-CutMix disagree on the main bird in 1402 pairs; CLIP sides with OA-CutMix in 67.7% of them
+Ghost A (341 pairs), weight on hidden A: CutMix 0.368, CLIP 0.031, OA-CutMix 0.000
+Ghost B (849 pairs), weight on hidden B: CutMix 0.102, CLIP 0.024, OA-CutMix 0.000
+mean |p_A - lambda|: 0.301   mean |p_A - lambda_oa|: 0.206
+lambda_oa is closer to CLIP than lambda in 70.8% of pairs
