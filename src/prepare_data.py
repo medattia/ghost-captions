@@ -14,15 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 CUB = ROOT / "data" / "CUB_200_2011"
 SEG = ROOT / "data" / "segmentations"
 OUT = ROOT / "data" / "cub_test_224.npz"
-S = 224   # final size in pixels 
+S = 224   # final size in pixels
 
-# 1. Which photos: keep the test split
-# ---------------------------------------------------------------
-# images.txt line:            "<photo id> <path>"     e.g. "1 001.Black_footed_Albatross/Black_Footed_Albatross_0046_18.jpg"
+# Which photos: keep the test split
+# images.txt line:             "<photo id> <path>"     e.g. "1 001.Black_footed_Albatross/Black_Footed_Albatross_0046_18.jpg"
 # image_class_labels.txt line: "<photo id> <species id>"
 # train_test_split.txt line:   "<photo id> <1 = train, 0 = test>"
-# The files count from 1; Python counts from 0, hence the "- 1"
-
+# The files count from 1; Python counts from 0, hence the "- 1".
 names = [l.split(" ", 1)[1] for l in (CUB / "images.txt").read_text().splitlines()]
 labels = [int(l.split()[1]) - 1 for l in (CUB / "image_class_labels.txt").read_text().splitlines()]
 is_train = [l.split()[1] == "1" for l in (CUB / "train_test_split.txt").read_text().splitlines()]
@@ -33,7 +31,6 @@ print("test photos:", len(test_ids))
 # Part points for ALL photos in one table: 11,788 photos x 15 parts x (x, y, visible).
 # part_locs.txt line: "<photo id> <part id> <x> <y> <visible>"
 # Hidden parts are stored as x = 0, y = 0, visible = 0.
-
 parts = np.zeros((len(names), 15, 3), dtype=np.float32)   # for each photo, each part: x, y, visible
 for l in (CUB / "parts" / "part_locs.txt").read_text().splitlines():
     img, part, x, y, v = l.split()
@@ -48,32 +45,26 @@ mismatch = 0
 
 for k, i in enumerate(test_ids):
     # Squash to 224 x 224 with a smooth resize (BICUBIC, as in CLIP's preprocessing).
-    # Convert("RGB") gives grayscale photos 3 color channels too.
+    # convert("RGB") gives grayscale photos 3 color channels too.
     img = Image.open(CUB / "images" / names[i]).convert("RGB")
     W, H = img.size                                    # width, height
     photos[k] = np.array(img.resize((S, S), Image.Resampling.BICUBIC))
 
     # Same path as the photo, but .png. NEAREST copies the closest old pixel,
-    # So no new in-between values are created. The cut-off (>= 128) is applied later.
-
+    # so no new in-between values are created. The cut-off (>= 128) is applied later.
     m = Image.open((SEG / names[i]).with_suffix(".png")).convert("L")
     mismatch += m.size != img.size
     masks[k] = np.array(m.resize((S, S), Image.Resampling.NEAREST))
 
-
     # Scale x by 224/width and y by 224/height.
     # Hidden points (0, 0, visible = 0) stay at 0 and stay hidden.
-
     p = parts[i].copy()
-    p[:, 0] *= S / W                                 
-    p[:, 1] *= S / H                                  
+    p[:, 0] *= S / W
+    p[:, 1] *= S / H
     points[k] = p
 
-    if k % 1000 == 0:            # progress message every 1,000 photos
+    if k % 1000 == 0:                                  # progress message every 1,000 photos
         print(k, "/", n)
-
-
-
 
 # Save everything in one file, then check
 np.savez(OUT, photos=photos, masks=masks, points=points,

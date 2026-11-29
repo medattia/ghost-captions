@@ -21,7 +21,6 @@ mixed = np.load(ROOT / "data" / f"mixed_{MODEL}.npz")["mixed_vec"]          # mi
 cap = np.load(ROOT / "data" / f"captions_{MODEL}.npz")["cap_vec"]           # (photos, 10, vector)
 ghost_a, ghost_b, no_bird = pairs["ghost_a_128"], pairs["ghost_b_128"], pairs["no_bird_128"]
 
-
 lines = []
 def say(text):                                    # print and keep for the results file
     print(text)
@@ -30,7 +29,6 @@ def say(text):                                    # print and keep for the resul
 def weight_on_a(pic, t_a, t_b):
     """CLIP's weight for A's text against B's text, for each picture (two-way softmax)."""
     return 1 / (1 + np.exp(-k * ((pic * t_a).sum(-1) - (pic * t_b).sum(-1))))
-
 
 store = {}                                        # arrays saved for the bootstrap in summary.py
 def check(title, tag, t_a, t_b, fair):
@@ -49,16 +47,12 @@ def check(title, tag, t_a, t_b, fair):
     store.update({f"{tag}_w_mixed": w_mixed, f"{tag}_w_clean_a": w_clean_a,
                   f"{tag}_w_clean_b": w_clean_b, f"{tag}_keep": keep})
 
-    
-
-
 # Species names (Part 2)
 check("species names", "species", text[labels], text[labels[b]], clip["fair_species"])
 
 # Captions (a): each caption on its own (fair test saved by Part 3)
 fair_a = np.load(ROOT / "data" / f"part3_{MODEL}.npz")["fair"]
 check("captions (a), each on its own", "cap_a", cap, cap[b], fair_a)
-
 
 # Captions (b): average of the 10 caption vectors (fair test recomputed as in Part 3)
 avg = cap.mean(axis=1)
@@ -68,6 +62,3 @@ check("captions (b), average", "cap_b", avg, avg[b], fair_b)
 
 (ROOT / "results" / "part3_floor.txt").write_text("\n".join(lines))
 np.savez(ROOT / "data" / f"floor_{MODEL}.npz", **store)
-
-
-

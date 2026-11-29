@@ -24,7 +24,7 @@ points = data["points"]                                                # (photos
 b, boxes, lam, lam_oa = pairs["b_idx"], pairs["boxes"], pairs["lam"], pairs["lam_oa_128"]
 n = len(lam)
 parts_file = ROOT / "data" / "CUB_200_2011" / "parts" / "parts.txt"
-part_names = [l.split(" ", 1)[1] for l in parts_file.read_text().splitlines()] 
+part_names = [l.split(" ", 1)[1] for l in parts_file.read_text().splitlines()]
 
 # Word list: region -> (CUB parts it covers, caption words that name it).
 # A region counts as visible if at least one of its parts is visible.
@@ -75,7 +75,6 @@ clean_a, clean_b = region_visible(vis_a), region_visible(vis_b)
 mixed_a = region_visible(vis_a & ~in_box(points))                  # A's parts still visible: outside the box
 mixed_b = region_visible(vis_b & in_box(points[b]))                # B's parts visible: inside the box
 
-
 def caption_status(named, clean, mixed):
     """Per caption: names a visible part? all those parts hidden after mixing? all still visible?"""
     considered = named & clean[:, None, :]                  # named regions that were visible in the clean photo
@@ -86,7 +85,6 @@ def caption_status(named, clean, mixed):
 
 valid_a, hidden_a, shown_a = caption_status(named, clean_a, mixed_a)           # captions of A
 valid_b, hidden_b, shown_b = caption_status(named[b], clean_b, mixed_b)        # captions of B
-
 
 lines = []
 def say(text):                                        # print and keep for the results file
@@ -110,11 +108,8 @@ for side, valid, hidden, w_cm, w_oa, ghost in [
     say(f"  weight on those captions: CutMix {np.broadcast_to(w_cm[:, None], new.shape)[new].mean():.3f}, "
         f"OA-CutMix {np.broadcast_to(w_oa[:, None], new.shape)[new].mean():.3f}")
 
-
-
 # CLIP check, same picture, different captions: within one pair, does the similarity drop more
 # for captions whose parts are all hidden than for captions whose parts are all still visible?
-
 def cos(pic, caps):
     return (caps * pic[:, None, :]).sum(-1)
 
