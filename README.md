@@ -3,7 +3,7 @@
 **Do CutMix's "ghost labels" also appear when the target is a caption?**
 A small measurement study that applies CLIP, CutMix and OA-CutMix to bird photos and their human-written captions. No model is trained: a pretrained CLIP is used as a judge.
 
-*Exploratory mini-project by Muhammed Attia. The questions and analysis are my own.*
+*Exploratory mini-project. The questions and analysis are my own.*
 
 ---
 
