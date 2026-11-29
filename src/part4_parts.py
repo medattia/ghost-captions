@@ -112,8 +112,9 @@ for side, valid, hidden, w_cm, w_oa, ghost in [
 
 
 
-    # CLIP check, same picture, different captions: within one pair, does the similarity drop more
+# CLIP check, same picture, different captions: within one pair, does the similarity drop more
 # for captions whose parts are all hidden than for captions whose parts are all still visible?
+
 def cos(pic, caps):
     return (caps * pic[:, None, :]).sum(-1)
 
@@ -128,3 +129,5 @@ for side, caps, clean, hidden, shown in [("A", cap, img, hidden_a, shown_a),
         f"bigger drop in {100 * (diff < 0).mean():.1f}% of these pairs")
 
 (ROOT / "results" / "part4_parts.txt").write_text("\n".join(lines))
+np.savez(ROOT / "data" / f"part4_{MODEL}.npz",
+         valid_a=valid_a, hidden_a=hidden_a, valid_b=valid_b, hidden_b=hidden_b)

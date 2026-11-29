@@ -31,7 +31,9 @@ def weight_on_a(pic, t_a, t_b):
     """CLIP's weight for A's text against B's text, for each picture (two-way softmax)."""
     return 1 / (1 + np.exp(-k * ((pic * t_a).sum(-1) - (pic * t_b).sum(-1))))
 
-def check(title, t_a, t_b, fair):
+
+store = {}                                        # arrays saved for the bootstrap in summary.py
+def check(title, tag, t_a, t_b, fair):
     """Compare the weight on the hidden bird (mixed picture) with the weight on the absent bird (clean photo)."""
     per_caption = t_a.ndim == 3                                      # True for single captions: (photos, 10, vector)
     pic = (lambda x: x[:, None, :]) if per_caption else (lambda x: x)   # repeat each picture for its 10 captions
@@ -44,22 +46,28 @@ def check(title, t_a, t_b, fair):
     say(f"\n== {title} ==")
     say(f"Ghost A: weight on hidden A {w_mixed[ga].mean():.3f}   floor (absent A, clean photo B) {w_clean_b[ga].mean():.3f}")
     say(f"Ghost B: weight on hidden B {(1 - w_mixed[gb]).mean():.3f}   floor (absent B, clean photo A) {(1 - w_clean_a[gb]).mean():.3f}")
+    store.update({f"{tag}_w_mixed": w_mixed, f"{tag}_w_clean_a": w_clean_a,
+                  f"{tag}_w_clean_b": w_clean_b, f"{tag}_keep": keep})
+
+    
 
 
 # Species names (Part 2)
-check("species names", text[labels], text[labels[b]], clip["fair_species"])
+check("species names", "species", text[labels], text[labels[b]], clip["fair_species"])
 
 # Captions (a): each caption on its own (fair test saved by Part 3)
 fair_a = np.load(ROOT / "data" / f"part3_{MODEL}.npz")["fair"]
-check("captions (a), each on its own", cap, cap[b], fair_a)
+check("captions (a), each on its own", "cap_a", cap, cap[b], fair_a)
+
 
 # Captions (b): average of the 10 caption vectors (fair test recomputed as in Part 3)
 avg = cap.mean(axis=1)
 avg /= np.linalg.norm(avg, axis=1, keepdims=True)
 fair_b = (weight_on_a(img, avg, avg[b]) > 0.5) & (weight_on_a(img[b], avg, avg[b]) < 0.5)
-check("captions (b), average", avg, avg[b], fair_b)
+check("captions (b), average", "cap_b", avg, avg[b], fair_b)
 
 (ROOT / "results" / "part3_floor.txt").write_text("\n".join(lines))
+np.savez(ROOT / "data" / f"floor_{MODEL}.npz", **store)
 
 
 
