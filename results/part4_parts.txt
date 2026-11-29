@@ -1,0 +1,17 @@
+captions naming at least one visible part: 96.7%
+regions named (captions): beak 32367, wings 18683, belly 17371, breast 11531, crown 9852, head 9012, eyes 6936, legs 5093, throat 4834, tail 4185, back 3563, neck 2387, nape 1987, forehead 20
+  example with no part word: a gull with rich brown feathers flies over the sea.
+  example with no part word: the bird has a wide wingspan and a body made of brown and white speckled feathers.
+  example with no part word: this bird has a very unique body shape and color tint which is a very dark form of matte gray.
+
+captions of A: part ghosts 30.6%; with the bird still partly visible 24.5%
+  weight on those captions: CutMix 0.558, OA-CutMix 0.306
+
+captions of B: part ghosts 45.3%; with the bird still partly visible 30.2%
+  weight on those captions: CutMix 0.245, OA-CutMix 0.272
+
+CLIP, captions of A: 1366 pairs have both kinds of caption
+  extra drop for hidden-part captions: 0.0000 (negative = bigger drop); bigger drop in 49.6% of these pairs
+
+CLIP, captions of B: 1381 pairs have both kinds of caption
+  extra drop for hidden-part captions: -0.0020 (negative = bigger drop); bigger drop in 56.0% of these pairs
