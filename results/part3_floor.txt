@@ -1,0 +1,12 @@
+
+== species names ==
+Ghost A: weight on hidden A 0.031   floor (absent A, clean photo B) 0.006
+Ghost B: weight on hidden B 0.024   floor (absent B, clean photo A) 0.010
+
+== captions (a), each on its own ==
+Ghost A: weight on hidden A 0.162   floor (absent A, clean photo B) 0.113
+Ghost B: weight on hidden B 0.152   floor (absent B, clean photo A) 0.115
+
+== captions (b), average ==
+Ghost A: weight on hidden A 0.148   floor (absent A, clean photo B) 0.120
+Ghost B: weight on hidden B 0.147   floor (absent B, clean photo A) 0.122
